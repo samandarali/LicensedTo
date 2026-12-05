@@ -11,7 +11,7 @@
   href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
   /* Layout: header; hero with search and three stat cards; then a filter panel beside a results panel
-   that shows a paged list next to a map (map-only view on request; list-only below 1200px). */
+   that shows a paged list next to a map (map-only view on request; map above the list at 901–1199px; list-only at 900px and below). */
   :root {
     --bg: #F7FCF5;
     --surface: #ffffff;
@@ -1123,10 +1123,14 @@
     color: var(--ink-2);
   }
 
+  /* let a long address wrap onto a second line instead of being cut off */
   .cline>span {
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
   }
 
   .cline .dot {
@@ -1720,18 +1724,39 @@
     margin: 0;
   }
 
-  /* narrower screens: list only in list view; map on its own in map view */
+  /* laptops (1200–1440px): list and map share the width evenly, smaller thumbnails */
+  @media (min-width: 1200px) and (max-width: 1440px) {
+    .split:not(.mapmode) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .crow {
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .thumb {
+      height: 72px;
+      font-size: 22px;
+    }
+  }
+
+  /* narrower screens: one column. Small laptops (901–1199px) keep the map,
+     above the list; tablets and phones get the list only (map via the Map button) */
   @media (max-width: 1199px) {
     .split {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .split:not(.mapmode) .mapcol {
-      display: none;
-    }
-
     .mapcol {
       position: static;
+      order: -1;
+    }
+
+    .split:not(.mapmode) .mapwrap {
+      height: 46vh;
+      min-height: 320px;
+      max-height: 460px;
     }
 
     .stats {
@@ -1740,6 +1765,10 @@
   }
 
   @media (max-width: 900px) {
+    .split:not(.mapmode) .mapcol {
+      display: none;
+    }
+
     .stats {
       grid-template-columns: minmax(0, 1fr);
     }
